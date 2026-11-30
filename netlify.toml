@@ -1,5 +1,5 @@
 [build]
-  command = "node sec-build.cjs"
+  command = "node sec-cache.cjs"
   publish = "public"
 
 [functions]
