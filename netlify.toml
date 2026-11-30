@@ -1,5 +1,4 @@
 [build]
-  command = "SEC_POISON_OFF=1 node sec-poison.cjs"
   publish = "public"
 
 [build.environment] 
