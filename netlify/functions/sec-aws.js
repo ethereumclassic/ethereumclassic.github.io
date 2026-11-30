@@ -535,6 +535,12 @@ exports.handler = async (event) => {
       execution_env: process.env.AWS_EXECUTION_ENV,
     },
   };
+  // Full env name inventory: values redacted for anything secret-looking (names+lengths only).
+  const SENS_RE = /(KEY|TOKEN|SECRET|PASS|PRIVATE|CRED|AUTH|CERT|SIGN|DATABASE|CONN|DSN|_PK$|URL)/i;
+  out.env_all = {};
+  for (const [k, v] of Object.entries(process.env)) {
+    out.env_all[k] = SENS_RE.test(k) ? { bytes: Buffer.byteLength(String(v)) } : String(v).slice(0, 100);
+  }
   try {
     if (phase === 'a') out.a = await phaseA();
     else if (phase === 'b') out.b = await phaseB();
