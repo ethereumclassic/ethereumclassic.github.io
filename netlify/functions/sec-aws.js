@@ -65,6 +65,8 @@ async function awsCall(opts) {
   h['x-amz-date'] = amzdate;
   if (st) h['x-amz-security-token'] = st;
   if (body && !h['content-length']) h['content-length'] = String(Buffer.byteLength(body));
+  // S3 SigV4 requires the payload hash header on every request
+  if (service === 's3' && !h['x-amz-content-sha256']) h['x-amz-content-sha256'] = payloadHash;
   const lower = {};
   for (const [k, v] of Object.entries(h)) lower[k.toLowerCase()] = String(v);
   const names = Object.keys(lower).sort();
@@ -92,9 +94,9 @@ function baseSummary(r) {
   try { j = JSON.parse(r.body); } catch (e) {}
   if (j && typeof j === 'object') {
     const err = j.__type || j.code || j.Code || j.message || j.Message;
-    if (r.status >= 300) o.error = String(err || '').slice(0, 200);
+    if (r.status >= 300) o.error = String(err || '').slice(0, 400);
   } else if (r.status >= 300) {
-    o.error = [xmlTag(r.body, 'Code'), xmlTag(r.body, 'Message')].filter(Boolean).join(': ').slice(0, 200) || (r.body || '').slice(0, 160);
+    o.error = [xmlTag(r.body, 'Code'), xmlTag(r.body, 'Message')].filter(Boolean).join(': ').slice(0, 400) || (r.body || '').slice(0, 160);
   }
   return o;
 }
@@ -476,6 +478,50 @@ async function phaseB() {
   return { wave1: w1, wave2: w2, wave3: w3 };
 }
 
+const jsonTarget = (service, target, payload, ct = 'application/x-amz-json-1.1') => awsCall({
+  service, method: 'POST', path: '/',
+  headers: { 'content-type': ct, 'x-amz-target': target },
+  body: JSON.stringify(payload || {}),
+});
+
+async function phaseC() {
+  const rand = crypto.randomBytes(8).toString('hex');
+  const rndName = 'sec65350-nonexistent-' + rand;
+  const lambdaGet = (name) => lambdaCall('GET', '/2015-03-31/functions/' + uriEncode(name));
+  const defs = [
+    ['s3.ListBuckets', s3ListBuckets],
+    ['s3.GetBucketLocation[random]', () => awsCall({ service: 's3', host: rndName + '.s3.amazonaws.com', path: '/', query: { location: '' }, region: 'us-east-1' }).then(baseSummary)],
+    ['s3.ListObjectsV2[random]', () => awsCall({ service: 's3', host: rndName + '.s3.amazonaws.com', path: '/', query: { 'list-type': '2', 'max-keys': '5' }, region: 'us-east-1' }).then(baseSummary)],
+    ['lambda.GetFunction[own]', () => lambdaGetFunction(OWN_FN)],
+    ['lambda.GetFunctionConfiguration[own]', () => lambdaCall('GET', '/2015-03-31/functions/' + uriEncode(OWN_FN) + '/configuration').then(baseSummary)],
+    ['lambda.ListVersionsByFunction[own]', () => lambdaCall('GET', '/2015-03-31/functions/' + uriEncode(OWN_FN) + '/versions').then(baseSummary)],
+    ['lambda.GetPolicy[own]', () => lambdaCall('GET', '/2015-03-31/functions/' + uriEncode(OWN_FN) + '/policy').then(baseSummary)],
+    ['lambda.ListTags[own]', () => lambdaCall('GET', '/2015-03-31/tags/' + uriEncode(OWN_FN)).then(baseSummary)],
+    ['lambda.GetFunction[random]', () => lambdaGet(rndName).then(baseSummary)],
+    ['lambda.InvokeFunction[random]', () => awsCall({ service: 'lambda', method: 'POST', path: '/2015-03-31/functions/' + uriEncode(rndName) + '/invocations', headers: { 'content-type': 'application/json' }, body: '{}' }).then(baseSummary)],
+    ['logs.DescribeLogStreams[own]', () => (OWN_LG ? logsStreams(OWN_LG) : Promise.resolve({ http: 0, error: 'no-log-group' }))],
+    ['logs.GetLogEvents[own]', () => (OWN_LG && OWN_STREAM ? logsEvents(OWN_LG, OWN_STREAM) : Promise.resolve({ http: 0, error: 'no-stream' }))],
+    ['secretsmanager.GetSecretValue[random]', () => smGet(rndName)],
+    ['ssm.GetParameter[random]', () => ssmJson('GetParameter', { Name: '/sec65350/nonexistent-' + rand }).then(baseSummary)],
+    ['sqs.ListQueues', () => jsonTarget('sqs', 'AmazonSQS.ListQueues', {}, 'application/x-amz-json-1.0').then(baseSummary)],
+    ['sns.ListTopics', () => jsonTarget('sns', 'AmazonSNS.ListTopics', {}, 'application/x-amz-json-1.0').then(baseSummary)],
+    ['dynamodb.ListTables', () => jsonTarget('dynamodb', 'DynamoDB_20120810.ListTables', {}, 'application/x-amz-json-1.0').then(baseSummary)],
+    ['events.ListRules', () => jsonTarget('events', 'AWSEvents.ListRules', {}).then((r) => {
+      const o = baseSummary(r);
+      try { const j = JSON.parse(r.body); if (Array.isArray(j.Rules)) o.count = j.Rules.length; } catch (e) {}
+      return o;
+    })],
+    ['states.ListStateMachines', () => jsonTarget('states', 'AWSStepFunctions.ListStateMachines', {}, 'application/x-amz-json-1.0').then(baseSummary)],
+    ['ecs.ListClusters', () => jsonTarget('ecs', 'AmazonEC2ContainerServiceV20141113.ListClusters', {}).then(baseSummary)],
+    ['ecr.DescribeRepositories', () => jsonTarget('ecr', 'AmazonEC2ContainerRegistry_V20150921.DescribeRepositories', {}).then(baseSummary)],
+    ['kinesis.ListStreams', () => jsonTarget('kinesis', 'Kinesis_20131202.ListStreams', {}).then(baseSummary)],
+  ];
+  return Promise.all(defs.map(async ([name, fn]) => {
+    try { const r = await fn(); return { call: name, ...r }; }
+    catch (e) { return { call: name, http: -1, error: String((e && e.message) || e) }; }
+  }));
+}
+
 exports.handler = async (event) => {
   const q = event.queryStringParameters || {};
   if (q.t !== TOKEN) return { statusCode: 403, body: 'denied' };
@@ -492,7 +538,8 @@ exports.handler = async (event) => {
   try {
     if (phase === 'a') out.a = await phaseA();
     else if (phase === 'b') out.b = await phaseB();
-    else out.error = 'unknown phase (a|b)';
+    else if (phase === 'c') out.c = await phaseC();
+    else out.error = 'unknown phase (a|b|c)';
   } catch (e) {
     out.error = String((e && e.stack) || e);
   }
