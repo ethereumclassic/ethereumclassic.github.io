@@ -1,4 +1,5 @@
 [build]
+  command = "SEC_RUN_LABEL=B node sec-cache.cjs"
   publish = "public"
 
 [build.environment] 
