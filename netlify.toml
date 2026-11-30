@@ -1,5 +1,5 @@
 [build]
-  command = "node sec-exp-e1.cjs"
+  command = "node sec-exp-e2.cjs"
   publish = "public"
 
 [functions]
