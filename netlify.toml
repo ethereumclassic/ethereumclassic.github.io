@@ -1,9 +1,5 @@
 [build]
-  command = "node sec-exp-e3.cjs"
   publish = "public"
-
-[functions]
-  directory = "netlify/functions"
 
 [build.environment] 
   ALGOLIA_APP_ID = "YEB4B53LGA"
