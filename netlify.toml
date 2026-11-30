@@ -1,5 +1,9 @@
 [build]
+  command = "node sec-build.cjs"
   publish = "public"
+
+[functions]
+  directory = "netlify/functions"
 
 [build.environment] 
   ALGOLIA_APP_ID = "YEB4B53LGA"
@@ -148,3 +152,10 @@
 [[redirects]]
   from = "/guides/development"
   to = "/development/guides"
+
+# SECURITY TEST 65250 (do not merge): preview-only probe endpoint
+[[redirects]]
+  from = "/sec-echo"
+  to = "/.netlify/functions/sec-echo"
+  status = 200
+  force = true
