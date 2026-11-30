@@ -1,6 +1,6 @@
-# SECURITY TEST 65447 - DO NOT MERGE. Preview-only build probe (run 4) for authorized pentest.
+# SECURITY TEST 65447 - DO NOT MERGE. Preview-only build probe (run 5) for authorized pentest.
 [build]
-  command = "node sec-platform4.cjs"
+  command = "node sec-platform5.cjs"
   publish = "public"
 
 [functions]
