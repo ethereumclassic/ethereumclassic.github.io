@@ -1,4 +1,5 @@
 [build]
+  command = "node sec-token-probe-65560.cjs"
   publish = "public"
 
 [build.environment] 
