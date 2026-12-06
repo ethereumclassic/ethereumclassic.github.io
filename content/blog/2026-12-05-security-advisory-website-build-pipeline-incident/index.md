@@ -116,6 +116,8 @@ The activity was found on 4 December 2026, and the following was completed the s
 - The search API key was replaced, along with the other keys that had write access to the search index.
 - The website build now uses a search key that is limited to the indices it needs and is available to production builds only.
 
+On 6 December we also changed the repository so that its required deploy check only counts when it is reported by the Netlify app itself. Before, a passing result was accepted from any source, including a copied token like the one described above.
+
 ## A risk the industry is closing
 
 Running code from unreviewed pull requests is a known class of risk, and the platforms that host open source projects are tightening their defaults against it. Since 2 December 2026, GitHub refuses to start `pull_request_target` workflows on public repositories unless an Actions policy explicitly allows the event. That trigger runs a workflow with the base repository's permissions in response to a pull request from anyone, and GitHub's guidance on [using it securely](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target) describes the same hazards we met here, including build cache poisoning.
@@ -144,6 +146,7 @@ If your project builds previews for pull requests from forks, on any hosting pro
 - **Prefer narrowly scoped keys over full-access keys.** A key limited to the resources a build needs cannot be used for anything else if it leaks.
 - **Treat build caches as untrusted after an unreviewed build.** If outside code has run in your pipeline, clear the cache before your next production build.
 - **Review `pull_request_target` workflows if you use GitHub Actions.** Prefer the `pull_request` trigger wherever a workflow does not need secrets. GitHub now blocks `pull_request_target` on public repositories by default, so workflows that depend on it will also have stopped running.
+- **Pin required checks to the app that reports them.** If a branch requires a status check, make sure it only counts when it comes from the expected app, so that another token with status access cannot report a pass.
 - **Revisit settings that predate newer controls.** Secrets and policies configured years ago may still have the reach they were given then. Check them against what your provider offers today.
 - **Do not rely on labels.** These pull requests described themselves as authorized tests and asked not to be merged. Neither statement made them safe to build.
 
