@@ -141,6 +141,9 @@ items:
       ICanMining:
         __name: ICanMining
         __link: https://icanmining.ru/?l=en&d=pool&pool=etc
+      IntelligentCryptoPool:
+        __name: IntelligentCryptoPool
+        __link: https://intelligentcryptopool.com/guides/miner-settings#etc
       K1Pool:
         __name: K1Pool
         __link: https://k1pool.com/
