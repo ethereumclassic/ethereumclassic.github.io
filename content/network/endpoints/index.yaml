@@ -86,6 +86,10 @@ items:
         __link: https://rivet.cloud
         __name: Rivet
         __rpcUrl: <API Key Required>
+      SolidRPC:
+        __link: https://solidrpc.io/docs/chains/ethereum-classic
+        __name: SolidRPC
+        __rpcUrl: <API Key Required>
       SwiftNodes:
         __link: https://swiftnodes.io/etc-rpc
         __name: SwiftNodes
