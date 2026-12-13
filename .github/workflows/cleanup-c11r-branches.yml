@@ -1,0 +1,50 @@
+# Deletes the branch of a Contribunator pull request that is closed without
+# being merged.
+#
+# Contribunator (https://github.com/ethereumclassic/Contribunator) pushes its
+# c11r/* branches straight into this repository, not from a fork. "Automatically
+# delete head branches" only covers merged pull requests, so the branches of
+# rejected ones would otherwise stay here forever.
+#
+# Only same-repository c11r/* branches are touched. Pull requests from forks
+# and merged pull requests are skipped.
+#
+# No actions are used, only the gh CLI that ships on the runner.
+name: Clean up Contribunator branches
+
+on:
+  # `pull_request`, not `pull_request_target`: a closed pull request from this
+  # repository gets a token that can write, and forks are skipped anyway
+  pull_request:
+    types:
+      - closed
+
+permissions: {}
+
+jobs:
+  delete-branch:
+    name: Delete branch
+    runs-on: ubuntu-latest
+    if: >-
+      github.event.pull_request.merged == false &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'c11r/')
+    permissions:
+      contents: write # delete the branch
+    steps:
+      - name: Delete branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # branch names come from the pull request, so keep them out of the
+          # script itself
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if out=$(gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$BRANCH" 2>&1); then
+            echo "Deleted $BRANCH"
+          elif grep -qE 'HTTP (404|422)' <<<"$out"; then
+            # someone deleted it already
+            echo "$BRANCH is already gone"
+          else
+            echo "$out" >&2
+            exit 1
+          fi
