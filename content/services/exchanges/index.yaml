@@ -466,6 +466,9 @@ items:
       GhostSwap:
         __name: GhostSwap
         __link: https://ghostswap.io/exchange/etc-btc/
+      NoveraSwap:
+        __name: NoveraSwap
+        __link: https://noveraswap.com
       Secureshift:
         __link: https://secureshift.io/
         __name: SecureShift
