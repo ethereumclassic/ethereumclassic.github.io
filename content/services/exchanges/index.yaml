@@ -469,6 +469,9 @@ items:
       Secureshift:
         __link: https://secureshift.io/
         __name: SecureShift
+      Silent.Exchange:
+        __link: https://silent.exchange/?s=l-etc
+        __name: Silent.Exchange
       SimpleSwap:
         __link: https://simpleswap.io/coins/ethereum-classic
         __name: SimpleSwap
