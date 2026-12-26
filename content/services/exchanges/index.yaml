@@ -415,6 +415,9 @@ items:
       ABRA:
         __link: https://www.abra.com/
         __name: ABRA
+      AceChange:
+        __link: https://www.acechange.io/
+        __name: AceChange
       AtomicWallet:
         __link: https://atomicwallet.io
         __name: AtomicWallet
