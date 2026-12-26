@@ -433,6 +433,9 @@ items:
       ChangeNOW:
         __link: https://changenow.io/
         __name: ChangeNOW
+      Changoo:
+        __name: Changoo
+        __link: https://changoo.io
       CoinoSwap:
         __name: CoinoSwap
         __link: https://www.coinoswap.com/
