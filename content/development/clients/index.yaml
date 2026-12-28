@@ -40,3 +40,11 @@ items:
         __supportIcon: discord
         __name: CoreGeth
         description: A highly configurable Go implementation of the Ethereum protocol. This client is Long Term Supported by the ETC Cooperative development team. This is a recommended client from a well-known transparent team.
+      Fukuii:
+        __link: https://github.com/chippr-robotics/fukuii
+        __guide: https://docs.fukuii.com/getting-started/quickstart/
+        __release: https://github.com/chippr-robotics/fukuii/releases
+        __support: https://github.com/chippr-robotics/fukuii/issues
+        __supportIcon: github
+        __name: Fukuii
+        description: An independent Scala implementation of the Ethereum protocol for Ethereum Classic mainnet and Mordor, continued from IOHK's Mantis client. It is open source under the Apache 2.0 license and maintained by Chippr Robotics.
