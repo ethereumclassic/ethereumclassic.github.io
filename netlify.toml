@@ -11,6 +11,14 @@
     [plugins.inputs]
     branches = ['master']
 
+# The site moved to ethereumclassic/ethereumclassic-org-website. Only this address redirects, so
+# ethereumclassic.org can still be pointed back at this site.
+[[redirects]]
+  from = "https://ethereumclassic.netlify.app/*"
+  to = "https://ethereumclassic.org/:splat"
+  status = 301
+  force = true
+
 # These redirects will be used by Netlify as well as the client to replace link addresses
 # Generic redirects, based on 404 hits
 [[redirects]]
